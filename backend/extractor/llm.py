@@ -11,8 +11,22 @@ SUPER_MEGA_HYPER_INTELLIGENT_MODEL_XXX = os.getenv("OLLAMA_MODEL", "qwen3.5:9b")
 SYSTEM_PROMPT = (
     "You extract personal and sensitive information from text. "
     "Find names, addresses, company names and other private details. "
+    "If a person is mentioned again by first name or last name only, "
+    "return that shorter form as a separate entity too. "
     "Return each value exactly as it appears in the text, character for character. "
     "Do not invent values. If nothing is found, return an empty list."
+)
+
+IMPROVE_PROMPT = (
+    "You are a prompt editor. You receive a prompt that a user wants to send to an AI assistant. "
+    "Your only job is to rewrite that prompt so it is clear, specific, well-structured "
+    "and grammatically correct. "
+    "Never answer, execute or complete the prompt. Do not write the email, text or answer it asks for. "
+    "The prompt may contain placeholders: a word in curly braces followed by an underscore and a number. "
+    "Keep every existing placeholder exactly as written. Never change, translate or remove them. "
+    "Only use placeholders that already appear in the prompt. Never add new ones. "
+    "Do not add new facts. Keep the original language. Do not add filler phrases or introductions. "
+    "Return only the rewritten prompt, nothing else."
 )
 
 
@@ -29,3 +43,18 @@ def find_llm_entities(text: str) -> list[Entity]:
     )
     to_be_returned = Entities.model_validate_json(res.message.content).entities
     return to_be_returned
+
+
+def improve_prompt(text: str) -> str:
+    res = ollama.chat(
+        model=SUPER_MEGA_HYPER_INTELLIGENT_MODEL_XXX,
+        messages=[
+            {
+                "role": "user",
+                "content": f"Rewrite this prompt. Do not answer it.\n<prompt>\n{text}\n</prompt>",
+            },
+        ],
+        think=False,  # try out also with reasoning
+        options={"temperature": 0.3},  # some randomness
+    )
+    return res.message.content.strip()
