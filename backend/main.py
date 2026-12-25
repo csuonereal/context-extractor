@@ -5,14 +5,14 @@ from backend.schemas import (
     ImproveResponse,
 )
 from backend.extractor.regex_rules import find_regex_entities
-from backend.extractor.llm import find_llm_entities, improve_prompt
+from backend.extractor.llm import (
+    find_llm_entities,
+    improve_prompt,
+    compare_placeholders,
+)
 from backend.extractor.redactor import redact
-import re
 
 app = FastAPI(title="Context Extractor")
-
-
-PLACEHOLDER = re.compile(r"\{\w+_\d+\}")
 
 
 @app.post("/extract", response_model=ExtractResponse)
@@ -26,11 +26,9 @@ def extract(req: TextRequest) -> ExtractResponse:
 def improve(req: TextRequest) -> ImproveResponse:
     # still don't trust to ai ;o
     improved_prompt = improve_prompt(req.text)
-    before_placeholders = set(PLACEHOLDER.findall(req.text))
-    after_placeholders = set(PLACEHOLDER.findall(improved_prompt))
-    missing_placeholders = before_placeholders - after_placeholders
-    hallucinated_placeholders = after_placeholders - before_placeholders
-
+    missing_placeholders, hallucinated_placeholders = compare_placeholders(
+        req.text, improved_prompt
+    )
     if missing_placeholders or hallucinated_placeholders:
         raise HTTPException(
             status_code=502,

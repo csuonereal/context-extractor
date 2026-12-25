@@ -4,6 +4,8 @@ it does the same job as regex_rules.py but uses the AI for things without a fixe
 
 import os
 import ollama
+import re
+
 from backend.schemas import Entity, Entities
 
 SUPER_MEGA_HYPER_INTELLIGENT_MODEL_XXX = os.getenv("OLLAMA_MODEL", "qwen3.5:9b")
@@ -28,6 +30,7 @@ IMPROVE_PROMPT = (
     "Do not add new facts. Keep the original language. Do not add filler phrases or introductions. "
     "Return only the rewritten prompt, nothing else."
 )
+PLACEHOLDER = re.compile(r"\{\w+_\d+\}")
 
 
 def find_llm_entities(text: str) -> list[Entity]:
@@ -49,6 +52,7 @@ def improve_prompt(text: str) -> str:
     res = ollama.chat(
         model=SUPER_MEGA_HYPER_INTELLIGENT_MODEL_XXX,
         messages=[
+            {"role": "system", "content": IMPROVE_PROMPT},
             {
                 "role": "user",
                 "content": f"Rewrite this prompt. Do not answer it.\n<prompt>\n{text}\n</prompt>",
@@ -58,3 +62,13 @@ def improve_prompt(text: str) -> str:
         options={"temperature": 0.3},  # some randomness
     )
     return res.message.content.strip()
+
+
+def compare_placeholders(text: str, improved: str) -> tuple[set[str], set[str]]:
+    # still don't trust ai, though. ;o
+    before_placeholders = set(PLACEHOLDER.findall(text))
+    after_placeholders = set(PLACEHOLDER.findall(improved))
+    missing_placeholders = before_placeholders - after_placeholders
+    hallucinated_placeholders = after_placeholders - before_placeholders
+
+    return missing_placeholders, hallucinated_placeholders
