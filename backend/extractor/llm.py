@@ -27,5 +27,5 @@ def find_llm_entities(text: str) -> list[Entity]:
         think=False,  # no need for reasoning
         options={"temperature": 0},  # always picks the most likely token
     )
-    to_be_returned = Entities.model_validate_json(res.message.content)
+    to_be_returned = Entities.model_validate_json(res.message.content).entities
     return to_be_returned
