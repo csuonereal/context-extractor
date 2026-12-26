@@ -42,6 +42,7 @@ IMPROVE_PROMPT = (
     "Return only the rewritten prompt, nothing else."
 )
 PLACEHOLDER = re.compile(r"\{\w+_\d+\}")
+ANY_BRACES = re.compile(r"\{[^{}]*\}")
 
 
 def find_llm_entities(text: str) -> list[Entity]:
@@ -82,7 +83,12 @@ def compare_placeholders(text: str, improved: str) -> tuple[set[str], set[str]]:
     # still don't trust ai, though. ;o
     before_placeholders = set(PLACEHOLDER.findall(text))
     after_placeholders = set(PLACEHOLDER.findall(improved))
+
     missing_placeholders = before_placeholders - after_placeholders
-    hallucinated_placeholders = after_placeholders - before_placeholders
+
+    braces_before = set(ANY_BRACES.findall(text))
+    braces_after = set(ANY_BRACES.findall(improved))
+
+    hallucinated_placeholders = braces_after - braces_before
 
     return missing_placeholders, hallucinated_placeholders
