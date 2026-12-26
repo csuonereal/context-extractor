@@ -3,7 +3,7 @@ from backend.schemas import Entity
 
 PATTERNS = {
     "email": re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+"),
-    "phone": re.compile(r"\+?\d[\d -]{7,}\d"),
+    "phone": re.compile(r"(?<![\w+])(?:\+|0)\d[\d -]{7,}\d"),
 }
 
 
