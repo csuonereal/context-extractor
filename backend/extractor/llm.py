@@ -59,7 +59,9 @@ def find_llm_entities(text: str) -> list[Entity]:
         think=False,  # no need for reasoning
         options={"temperature": 0},  # always picks the most likely token
     )
-    to_be_returned = Entities.model_validate_json(res.message.content).entities
+    to_be_returned = filter_entities(
+        Entities.model_validate_json(res.message.content).entities
+    )
     return to_be_returned
 
 
@@ -92,3 +94,21 @@ def compare_placeholders(text: str, improved: str) -> tuple[set[str], set[str]]:
     hallucinated_placeholders = braces_after - braces_before
 
     return missing_placeholders, hallucinated_placeholders
+
+
+def is_plausible(entity: Entity) -> bool:
+    if entity.type == "email" and "@" not in entity.value:
+        return False
+    if entity.type == "phone" and sum(c.isdigit() for c in entity.value) < 7:
+        return False
+    if entity.value.strip() == "":
+        return False
+    # whole-text entities are kept on purpose: over-redaction is safer than a leak
+    # if entity.value.strip() == text.strip():
+    #     return False
+
+    return True
+
+
+def filter_entities(entities: list[Entity]) -> list[Entity]:
+    return [entity for entity in entities if is_plausible(entity)]
