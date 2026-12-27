@@ -47,3 +47,15 @@ def test_longer_value_replaced_first():
     )
     assert text == "{name_2} called {name_1}"
     assert mapping == {"{name_2}": "John Smith", "{name_1}": "John"}
+
+
+def test_does_not_touch_inserted_placeholders():
+    text, mapping = redact(
+        "My username is {name_1} and my real name is Eva Klein.",
+        [
+            Entity(type="other", value="{name_1}"),
+            Entity(type="name", value="Eva Klein"),
+        ],
+    )
+    assert text == "My username is {other_1} and my real name is {name_1}."
+    assert mapping == {"{other_1}": "{name_1}", "{name_1}": "Eva Klein"}
