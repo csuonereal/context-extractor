@@ -1,3 +1,4 @@
+import re
 from backend.schemas import Entity
 
 
@@ -18,8 +19,10 @@ def redact(text: str, entities: list[Entity]) -> tuple[str, dict[str, str]]:
 
         placeholders[entity.value] = f"{{{entity.type}_{counters[entity.type]}}}"
 
-    for value in sorted(placeholders, key=len, reverse=True):
-        text = text.replace(value, placeholders[value])
+    if placeholders:
+        sorted_values = sorted(placeholders, key=len, reverse=True)
+        pattern = re.compile("|".join(re.escape(v) for v in sorted_values))
+        text = pattern.sub(lambda m: placeholders[m.group()], text)
 
     mapping = {placeholder: value for value, placeholder in placeholders.items()}
     return (text, mapping)
