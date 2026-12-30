@@ -67,9 +67,7 @@ if result:
         placeholder="Dear {name_1}, ...",
     )
     if st.button("Restore", disabled=not answer.strip()):
-        data = call_api(
-            "restore", {"text": answer, "mapping": result["mapping"]}
-        )
+        data = call_api("restore", {"text": answer, "mapping": result["mapping"]})
         if data:
             st.session_state.restored = data["restored_text"]
 
