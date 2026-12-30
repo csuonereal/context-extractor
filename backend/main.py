@@ -3,6 +3,8 @@ from backend.schemas import (
     TextRequest,
     ExtractResponse,
     ImproveResponse,
+    RestoreRequest,
+    RestoreResponse,
 )
 from backend.extractor.regex_rules import find_regex_entities
 from backend.extractor.llm import (
@@ -10,7 +12,7 @@ from backend.extractor.llm import (
     improve_prompt,
     compare_placeholders,
 )
-from backend.extractor.redactor import redact
+from backend.extractor.redactor import redact, restore
 
 app = FastAPI(title="Context Extractor")
 
@@ -35,3 +37,8 @@ def improve(req: TextRequest) -> ImproveResponse:
             detail=f"Model broke placeholders. Missing: {sorted(missing_placeholders)}, added: {sorted(hallucinated_placeholders)}",
         )
     return ImproveResponse(improved_text=improved_prompt)
+
+
+@app.post("/restore", response_model=RestoreResponse)
+def restore_values(req: RestoreRequest) -> RestoreResponse:
+    return RestoreResponse(restored_text=restore(req.text, req.mapping))

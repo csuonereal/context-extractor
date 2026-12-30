@@ -1,6 +1,8 @@
 import re
 from backend.schemas import Entity
 
+PLACEHOLDER = re.compile(r"\{\w+_\d+\}")
+
 
 def redact(text: str, entities: list[Entity]) -> tuple[str, dict[str, str]]:
     placeholders = {}
@@ -26,3 +28,9 @@ def redact(text: str, entities: list[Entity]) -> tuple[str, dict[str, str]]:
 
     mapping = {placeholder: value for value, placeholder in placeholders.items()}
     return (text, mapping)
+
+
+def restore(text: str, mapping: dict[str, str]) -> str:
+    return PLACEHOLDER.sub(
+        lambda match: mapping.get(match.group(), match.group()), text
+    )
