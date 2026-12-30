@@ -44,12 +44,24 @@ IMPROVE_PROMPT = (
 PLACEHOLDER = re.compile(r"\{\w+_\d+\}")
 ANY_BRACES = re.compile(r"\{[^{}]*\}")
 
+FEW_SHOT = [
+    {
+        "role": "user",
+        "content": "Extract the entities from this text:\n<text>\nBo told Ida to email Bob.\n</text>",
+    },
+    {
+        "role": "assistant",
+        "content": '{"entities": [{"type": "name", "value": "Bo"}, {"type": "name", "value": "Ida"}, {"type": "name", "value": "Bob"}]}',
+    },
+]
+
 
 def find_llm_entities(text: str) -> list[Entity]:
     res = ollama.chat(
         model=SUPER_MEGA_HYPER_INTELLIGENT_MODEL_XXX,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
+            *FEW_SHOT,
             {
                 "role": "user",
                 "content": f"Extract the entities from this text:\n<text>\n{text}\n</text>",
