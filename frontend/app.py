@@ -10,6 +10,7 @@ st.caption("Sensitive details are detected locally with Ollama")
 
 st.session_state.setdefault("result", None)
 st.session_state.setdefault("improved", None)
+st.session_state.setdefault("restored", None)
 
 
 def call_api(path, payload):
@@ -37,6 +38,7 @@ if st.button("Extract", type="primary", disabled=not text.strip()):
     if data:
         st.session_state.result = data
         st.session_state.improved = None
+        st.session_state.restored = None
 
 result = st.session_state.result
 if result:
@@ -55,3 +57,24 @@ if result:
 if st.session_state.improved:
     st.subheader("Improved prompt")
     st.code(st.session_state.improved, language=None)
+
+if result:
+    st.divider()
+    st.subheader("Restore AI answer")
+    answer = st.text_area(
+        "Paste the AI's answer",
+        height=200,
+        placeholder="Dear {name_1}, ...",
+    )
+    if st.button("Restore", disabled=not answer.strip()):
+        data = call_api(
+            "restore", {"text": answer, "mapping": result["mapping"]}
+        )
+        if data:
+            st.session_state.restored = data["restored_text"]
+
+    if st.session_state.restored:
+        st.code(st.session_state.restored, language=None)
+        st.warning(
+            "This text contains your real data. Don't paste it back into the AI."
+        )
