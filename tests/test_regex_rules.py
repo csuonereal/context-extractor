@@ -21,3 +21,8 @@ def test_finds_phone_and_email():
         Entity(type="email", value="csu@test.com"),
         Entity(type="phone", value="+49 151 1234567"),
     ]
+
+
+def test_iban_not_split_into_phone():
+    res = find_regex_entities("Transfer to DE89 3704 0044 0532 0130 00.")
+    assert res == [Entity(type="other", value="DE89 3704 0044 0532 0130 00")]
