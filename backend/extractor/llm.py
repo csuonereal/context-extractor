@@ -26,6 +26,9 @@ SYSTEM_PROMPT = (
     "- phone: phone numbers.\n"
     "- other: IBANs, ID numbers, account or customer numbers, dates of birth, license plates, "
     "usernames, personal URLs.\n\n"
+    "Do not extract: pronouns (he, she, they), weekdays, months, times, plain years, ages, "
+    "prices, version numbers, order numbers, famous public figures, "
+    "and city or country names on their own.\n\n"
     "Return each value exactly as it appears in the text, character for character. "
     "Do not invent values. If nothing is found, return an empty list."
 )
@@ -52,6 +55,14 @@ FEW_SHOT = [
     {
         "role": "assistant",
         "content": '{"entities": [{"type": "name", "value": "Bo"}, {"type": "name", "value": "Ida"}, {"type": "name", "value": "Bob"}]}',
+    },
+    {
+        "role": "user",
+        "content": "Extract the entities from this text:\n<text>\nOn Monday at 10:00 she explained Newton's laws in Berlin.\n</text>",
+    },
+    {
+        "role": "assistant",
+        "content": '{"entities": []}',
     },
 ]
 
@@ -116,9 +127,6 @@ def is_plausible(entity: Entity) -> bool:
     if entity.value.strip() == "":
         return False
     # whole-text entities are kept on purpose: over-redaction is safer than a leak
-    # if entity.value.strip() == text.strip():
-    #     return False
-
     return True
 
 
